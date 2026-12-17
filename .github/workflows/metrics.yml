@@ -1,0 +1,74 @@
+name: Metrics
+
+on:
+  # Daily refresh at 00:00 UTC (07:00 WIB)
+  schedule:
+    - cron: "0 0 * * *"
+  # Manual run from the Actions tab
+  workflow_dispatch:
+  # Re-render when this repo changes
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "metrics*.svg"
+      - "metrics*.png"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: metrics
+  cancel-in-progress: false
+
+jobs:
+  github-metrics:
+    runs-on: ubuntu-latest
+    steps:
+      # Base organization metrics -> metrics.svg
+      - name: Metrics (base)
+        uses: lowlighter/metrics@latest
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          user: Ghost-Code-Cyber
+          filename: metrics.svg
+          config_timezone: Asia/Jakarta
+          base: header, activity, community, repositories, metadata
+          plugin_introduction: yes
+          plugin_introduction_title: yes
+
+      # Languages -> metrics-languages.svg
+      - name: Metrics (languages)
+        uses: lowlighter/metrics@latest
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          user: Ghost-Code-Cyber
+          filename: metrics-languages.svg
+          config_timezone: Asia/Jakarta
+          base: ""
+          plugin_languages: yes
+          plugin_languages_details: bytes-size, percentage
+          plugin_languages_limit: 8
+
+      # Members -> metrics-people.svg
+      - name: Metrics (members)
+        uses: lowlighter/metrics@latest
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          user: Ghost-Code-Cyber
+          filename: metrics-people.svg
+          base: ""
+          plugin_people: yes
+          plugin_people_types: members
+          plugin_people_limit: 24
+
+      # Recent activity -> metrics-activity.svg
+      - name: Metrics (activity)
+        uses: lowlighter/metrics@latest
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          user: Ghost-Code-Cyber
+          filename: metrics-activity.svg
+          config_timezone: Asia/Jakarta
+          base: ""
+          plugin_activity: yes
+          plugin_activity_limit: 6
